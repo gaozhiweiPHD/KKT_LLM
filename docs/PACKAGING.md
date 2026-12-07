@@ -15,3 +15,10 @@ Changes made for reproduction:
 The QP generator, active-set transitions, numerical solves, verifier equations, rewards, SFT objective and main GRPO objective were not changed. Paths and packaging changes can be reviewed against the original-file hashes in `reference/source_manifest.json`. Checkpoint bytes and archived data/evidence bytes are preserved.
 
 `requirements.lock.txt` remains the historical exact environment snapshot. CPU CI uses the declared lightweight dependencies; it is a portability check, not a repetition of the GPU training experiment. No new project-wide license has been selected as part of this packaging; upstream model metadata and notices are preserved.
+
+
+## Credit/process extension — 2026-12-07
+
+Imported the working `step_rewards.py`, per-turn-advantage support in `grpo.py`, the three-arm trainer/evaluator/auditor/reporter, G=8 config, and related tests. The legacy GRPO call still broadcasts a trajectory advantage when `turn_advantages` is omitted. Portable model/cache loading and the existing release runner were retained. The new wrapper honors caller offline settings instead of forcing offline mode; the test-subset unit test now uses synthetic identifiers rather than downloaded data. The lightweight CPU route explicitly excludes tests requiring the training stack. Original SFT/GRPO evidence and v0.1.0 artifact manifests are retained. Selected November and December evidence is stored in separate reference directories with an import checksum manifest; see their INDEX files for what is and is not included.
+
+Git attributes preserve imported evidence bytes across checkouts, including the original CRLF line endings in CSV files, so the SHA-256 manifest remains meaningful.

@@ -1,0 +1,16 @@
+{
+  "description": "SHA-256 of working sources before release portability/test adjustments; historical-run provenance is recorded separately.",
+  "source_files": {
+    "kkt_agent/grpo.py": "5b37d1d080abecf3c815b2487de7b52836be26ada09603d69124a700b6ec18b1",
+    "kkt_agent/step_rewards.py": "c645f612b6aca04a571e955d31eae0c40588577f8c584a73a6015f0814fe11d3",
+    "scripts/train_step_reward_ablation.py": "b0c26dcdcda35782ad3816fb8c1cd0f3ea6cacb273b886295d41184f40270204",
+    "scripts/evaluate_step_reward_ablation.py": "997b3d34d387195f01ad2c91063e1eaf5975fd1f5d4beb20b46b5570a6a53d3a",
+    "scripts/audit_step_reward_ablation.py": "24d2ffda446b41ede4f19f4cf11df190bfb51eba3ff089eea1ff00ef08c1f7d5",
+    "scripts/report_step_reward_ablation.py": "25e6477618f300725b40464befe15b764a42e12a664af13ae67be5c1fd3e4008",
+    "scripts/run_step_reward_ablation.sh": "04948422efa6460a884a7ec5efd61cf1a577e473040a9cbc1accf88cc468e69c",
+    "tests/test_step_rewards.py": "01eecfcae8ceb5a44fbc2033be3d4427146a61ccda1ca13d9d70c4a1ea1da523",
+    "tests/test_step_reward_evaluation.py": "4c93a5ea01eaf41c987ba5c5dc0964bb6846cd40cf2749ca6b59a7f5cd352c7b",
+    "tests/test_group8.py": "879c8a3b66d07e0c6375342dc3ceb83c8c84d062aad880498a3825c3045b257c",
+    "configs/grpo_group8.yaml": "30138e14d01b0edd040622e42d6eb94c5fc974db72d061cdeab940325ecf9ccc"
+  }
+}

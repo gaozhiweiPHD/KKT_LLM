@@ -71,3 +71,8 @@ The curriculum uses 40 near-correct updates with horizon 4, 60 mixed-error updat
 The reference experiment contains actual parameter updates, gradient audits, rollout logs and independent test certificates. It supports a gain over SFT for this model, budget and training seed. It does not establish multi-seed robustness, superiority to numerical solvers, or a decisive ranking of dense versus binary rewards. Syntax learning and decision learning are partly confounded in the zero-shot comparison. Nearly active constraints and normalized tolerance can permit different acceptable active sets.
 
 The optional `train_grpo_trl.py` backend uses a tool-call dialect and requires separately trained tool-format SFT. It has not been validated end to end and is not a substitute for the main reproduction route.
+
+
+## Same-state credit and process rewards
+
+The extended [README design section](../README.md#how-sft-grpo-credit-and-process-rewards-fit-together) specifies the signed decomposition that preserves B, full-state return-to-go matching, singleton handling, and fixed-horizon residual-area penalty. These are independent post-SFT arms that share the original token-normalized GRPO update. See the [new matched experiment](../reference/step_reward_20261117/INDEX.md) separately from the original full-test benchmark.

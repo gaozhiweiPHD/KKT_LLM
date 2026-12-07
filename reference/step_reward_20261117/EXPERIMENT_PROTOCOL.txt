@@ -1,0 +1,51 @@
+KKT step-reward post-training pilot, 2026-11-17
+
+Three fresh Qwen3-0.6B LoRA runs from checkpoints/sft/final, seed 42, 200 updates
+each. Same curriculum, sampled task IDs, four trajectories per update, learning
+rate 1e-5, horizons 4/12/20 at updates 1-40/41-100/101-200, temperature 0.7,
+max action tokens 12. One on-policy token update, trajectory token normalization,
+KL=0; no action masks, online oracle access, extra branching or learned critic.
+The pre-existing curriculum uses oracle-assisted offline initial active sets,
+shared across arms. Held-out evaluation always starts from an empty active set.
+Final adapters only; no validation/test checkpoint selection.
+
+B baseline: original success plus globally clipped log residual improvement;
+one group-relative advantage per trajectory, broadcast to all its action tokens.
+
+Credit: beta=0.5 times signed log1p(merit) decreases, with terminal success and
+global-clip correction so the sum equals B exactly, discount=1. Return-to-go
+advantages are normalized among visits to the same state within the four sampled
+trajectories. State includes QP identity, active set, time, horizon, tolerance,
+last error and all visit counts (cycle termination). Singleton states get zero.
+This is an explicit state-conditioned group estimator, not a claim that
+potential differences themselves add information. Root advantage matches B.
+Report matched/nonzero intermediate advantage coverage; sparse matching can
+limit statistical power. Trajectory token normalization is retained in all arms.
+
+Process: identical credit estimator, subtract eta=0.1 times fixed-horizon mean
+cost over post-action states. Cost=clip(log1p(max normalized residual/tol) /
+log1p(1/tol),0,1), tol=1e-5, and zero when certificate verifies. Failure termination
+pads final cost to horizon; successful STOP pads zero. This discourages delaying
+numerical convergence without rewarding early failure. Positive differences are
+not clipped separately, so oscillations cannot accumulate free shaping reward.
+For nonfinite merit histories, decompose B as terminal-only reward.
+
+Tests: exact return including clipping/nonfinite cases, signed telescoping,
+failure padding, early versus late progress, full-state matching, per-turn
+gradient. GPU smoke: six process-arm updates, fixed curriculum level 1, separate
+checkpoint; never used as initialization for formal runs.
+
+Evaluation: common held-out random 128 ID and stratified 128 OOD (64 high-condition n=12, 64 larger-dimension n=16), sampling seed 20261117, inference seeds 11 and 22. Fixed cold
+empty active set, 20 actions, batch 32, no masks. Compare SFT, baseline, credit,
+process, plus deterministic greedy. Independently recheck every final x/lambda.
+Metrics: certified success with STOP, residual area, actions, invalid actions,
+incorrect STOP, cycles, terminal residuals, time/tokens. Paired bootstrap over
+problems (average inference seeds per problem), 95% percentile intervals.
+Single training seed; intervals do not cover training-seed variability. Differences
+are pilot evidence and cannot establish robust improvements without replication.
+
+Runtime amendment before evaluating trained checkpoints: increased inference
+batch size from 8 to 32 because batch 8 used only about 20% GPU utilization.
+Incomplete SFT batch-8 evaluation is archived under evaluation/batch8_partial
+and excluded. All four model policies restart evaluation at batch 32 on exactly
+the same selected problems and inference seeds. No training or reward changes.

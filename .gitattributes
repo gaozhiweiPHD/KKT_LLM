@@ -1,0 +1,5 @@
+# Preserve checksum-covered evidence bytes, including original CSV CRLF endings.
+reference/step_reward_20261117/** -text
+reference/final_group8_20261205/** -text
+reference/step_reward_20261117/*.csv whitespace=cr-at-eol
+reference/final_group8_20261205/*.csv whitespace=cr-at-eol

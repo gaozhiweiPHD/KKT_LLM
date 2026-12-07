@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-07",
+  "full_suite": {
+    "passed": 98,
+    "warnings": 12
+  },
+  "lightweight_cpu_suite": {
+    "passed": 72,
+    "warnings": 12,
+    "smoke_examples": "passed"
+  },
+  "reference_audit": {
+    "evidence_hashes": 43,
+    "evaluation_episodes": 2304,
+    "training_groups": 600,
+    "paired_comparisons": 24,
+    "checks_passed": true
+  },
+  "scope": "Publication update; no retraining, GPU inference, or full candidate/token-history replay.",
+  "commands": [
+    "bash scripts/run.sh -m pytest -q",
+    "bash scripts/reproduce.sh cpu",
+    "bash scripts/run.sh scripts/audit_step_reward_reference.py"
+  ]
+}

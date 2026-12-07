@@ -1,0 +1,10 @@
+{
+  "seconds": 179.92754909023643,
+  "inference_seeds": [
+    11,
+    22
+  ],
+  "count_per_split": 128,
+  "batch_size": 32,
+  "certificate_recheck": true
+}

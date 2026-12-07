@@ -100,3 +100,8 @@ A/B 按消融定义不附加非法动作罚分；非法动作仍占用预算，C
 本项目不预设 RQ1–RQ4 的答案为肯定。训练预算、样本量、单训练种子、未运行工具格式/完整信息消融等限制需保留在结果报告中。
 
 官方参考：[TRL GRPOTrainer](https://huggingface.co/docs/trl/grpo_trainer)、[Qwen3-0.6B model card](https://huggingface.co/Qwen/Qwen3-0.6B)。实际 API 兼容性存于 results/api_compatibility.json。
+
+
+## 后续扩展：Credit 与 Process Reward
+
+完整的 SFT/GRPO 衔接、逐步奖励公式、同状态优势估计和固定 horizon 残差面积设计见 [中文 README](../README_ZH.md)。新增三组实验的协议、记录与结果见 [实验索引](../reference/step_reward_20261117/INDEX.md)。这些方案从同一个 SFT 起点独立训练，结果与原始大测试集分开报告。

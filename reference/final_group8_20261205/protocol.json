@@ -1,0 +1,58 @@
+{
+  "created_utc": "2026-12-05T22:12:01.967603+00:00",
+  "purpose": "FINAL experiment: only GRPO-8 and Credit-8, then stop all training",
+  "old_root": "results/actor_critic_20261205",
+  "new_root": "results/final_group8_20261205",
+  "new_methods": [
+    "GRPO-8",
+    "Credit-8"
+  ],
+  "start_adapter": "checkpoints/sft/final",
+  "training_seed": 42,
+  "group_size": 8,
+  "rollout_batches": 200,
+  "trajectories_per_arm": 1600,
+  "actor_updates_per_arm": 200,
+  "only_training_hyperparameter_change": "num_generations: 4 -> 8",
+  "curriculum": "unchanged: 40 near-solution batches (horizon4), 60 mixed (horizon12), 100 cold-start (horizon20)",
+  "observation": "unchanged compact",
+  "reward": "B",
+  "optimizer": "AdamW lr1e-5 weight_decay0",
+  "microbatch_size": 4,
+  "actor_loss": "unchanged trajectory token-mean GRPO; state-matched RTG advantages for Credit",
+  "group_normalization": "population std + 1e-4; singleton state groups zero; weight=1/(G*trajectory_tokens)",
+  "evaluation": {
+    "selection": "exact copied prior selection.json",
+    "id_problems": 128,
+    "ood_problems": 128,
+    "inference_seeds": [
+      11,
+      22
+    ],
+    "batch_size": 32,
+    "horizon": 20,
+    "cold_start": true
+  },
+  "bootstrap": "existing problem-level paired_bootstrap; 20000 draws; OOD stratified by n; seed20261117",
+  "diagnostics": {
+    "return_tolerance": 1e-08,
+    "effective_action_comparison": "within-batch identical full state keys; >=2 distinct executed semantic actions with mean future-return range >1e-8",
+    "material_action_comparison": "same but action mean future-return range >=.05 (diagnostic only)",
+    "different_return_trajectory_fraction": "fraction outside the most frequent reward cluster, absolute tolerance1e-8",
+    "extra_return_diagnostic": "fraction of trajectory pairs with reward difference >1e-8",
+    "later_signal_fraction": "nonzero state-matched advantages among t>0 decisions",
+    "baseline_state_metrics": "hypothetical same-state diagnostics only; baseline optimizer still uses trajectory-wide advantage",
+    "legal_only_comparison": "also report contrasts restricted to valid actions using original env history.invalid flag; exclude malformed and illegal actions"
+  },
+  "limits": [
+    "G8 arms have equal rollout budgets",
+    "G4 vs G8 doubles sampled trajectories, not an isolated group-size effect",
+    "one training seed; bootstrap excludes retraining variability"
+  ],
+  "no_critic": true,
+  "no_counterfactual": true,
+  "no_new_algorithm": true,
+  "no_sweep": true,
+  "no_test_tuning": true,
+  "stop_after_these_two_arms": true
+}

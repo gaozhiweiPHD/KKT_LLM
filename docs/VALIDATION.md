@@ -22,3 +22,14 @@ The first historical audit attempt exposed a portability issue: a fixed 1e-12 ab
 There were **92 raw-residual reconciliations**; KKT acceptance still uses the original 1e-5 normalized threshold. All original success labels and counts at the three audited tolerances (1e-5, 1e-7, 1e-9) match exactly, as do all saved training-audit summaries. The full evidence is in [release_certificate_audit.json](release_certificate_audit.json). No baseline or learned-policy success was changed by this packaging fix.
 
 The GPU check validates archive restoration, cache selection, model/adapter loading and interactive inference. Two problems are not a new performance estimate. Training and the full model evaluation were not rerun. The original result tables remain under `reference/`.
+
+
+## Credit/process extension validation — 2026-12-07
+
+The release checkout passed **98 full unit tests**, including return preservation, process-area padding, full-state credit matching, per-action gradient direction, group-size normalization, test selection, and bootstrap clustering. The separate lightweight environment without PyTorch passed **72 numerical tests** and the known-active/OSQP/greedy smoke examples. Both suites emitted the same 12 existing SciPy/HiGHS option warnings.
+
+`bash scripts/run.sh scripts/audit_step_reward_reference.py` passed in the lightweight environment. It checked **43 imported evidence hashes**, all aggregates over **2,304 evaluation records**, diagnostics and shared task order for **600 training groups**, and all **24 paired comparisons** including the OOD-stratified bootstrap intervals. Selected OOD metadata is included so this does not require downloaded datasets. The CPU GitHub Actions workflow now runs this evidence audit as well.
+
+The evidence audit recomputes saved-record aggregates and intervals; it does not replay complete numerical candidates or token histories, which are omitted from the reference subset. The committed trajectory-audit JSON files document the historical full-trace audits. Training and GPU model evaluation were not repeated for this publication update.
+
+Changed shell scripts passed `bash -n`; added/changed Python parsed successfully; local documentation links and `git diff --check` passed. See [credit_process_validation.json](credit_process_validation.json) for the compact check record. Original release validation and original experimental results above remain historical records.

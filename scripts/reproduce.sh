@@ -6,7 +6,9 @@ stage="${1:-help}"
 run() { bash scripts/run.sh "$@"; }
 case "$stage" in
   cpu)
-    run -m pytest -q --ignore=tests/test_grpo_gradient.py --ignore=tests/test_grpo_math.py
+    run -m pytest -q --ignore=tests/test_grpo_gradient.py --ignore=tests/test_grpo_math.py \
+      --ignore=tests/test_step_rewards.py --ignore=tests/test_group8.py \
+      --ignore=tests/test_step_reward_evaluation.py
     run scripts/smoke_test.py
     ;;
   data)

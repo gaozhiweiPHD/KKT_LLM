@@ -121,3 +121,79 @@ bash scripts/run.sh scripts/train_grpo.py \
 - **Scope:** the original result uses one training seed and three inference seeds. A faithful rerun is not a multi-training-seed validation.
 
 `results/` and `report/` are writable outputs; `reference/` is the frozen comparison. See [ARTIFACTS.md](ARTIFACTS.md) and [PACKAGING.md](PACKAGING.md) for provenance and release-specific changes.
+
+
+## Credit and Process Reward experiments
+
+The new three-arm experiment extends the existing SFT/GRPO pipeline. Its design and equations are in the [English README](../README.md#how-sft-grpo-credit-and-process-rewards-fit-together) and [中文 README](../README_ZH.md). The original `train` stage continues to mean SFT plus GRPO A/B/C.
+
+### Prepare data and the common SFT initialization
+
+Install the full training/analysis dependencies from section 1. Restore the v0.1.0 `data` and `checkpoints` archives using section 2, or generate the data and train SFT:
+
+```bash
+bash scripts/reproduce.sh data
+bash scripts/run.sh scripts/train_sft.py --steps 200 --output checkpoints/sft
+```
+
+Required files are `data/train.jsonl`, `data/curriculum.jsonl`, `data/test_id.jsonl`, `data/test_ood.jsonl`, `data/test_ood.metadata.jsonl`, and `checkpoints/sft/final/`. Training and model evaluation need a GPU allocation. Keep outputs in a fresh directory. The launcher honors the portable `KKT_PYTHON` and cache settings in `scripts/run.sh`; it permits the first model download. For an already populated cache, callers may set `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` themselves.
+
+### Run the matched 200-update, G=4 experiment
+
+```bash
+bash scripts/run_step_reward_ablation.sh results/step_reward_repeat_seed42
+```
+
+This prepares one shared held-out selection, trains `baseline`, `credit`, and `process` independently from the same SFT checkpoint, recomputes the training rewards/advantages, evaluates SFT plus the three trained arms and greedy, and generates the report. Each arm uses seed 42, 200 updates, four trajectories per group, and the original 4/12/20-step curriculum. Process weight is 0.1. The evaluation uses 128 problems per split, inference seeds 11/22, and batch size 32. All final candidates are independently reverified. Output files are refused if they would overwrite an existing trained arm or evaluation.
+
+To run the stages explicitly from the repository root:
+
+```bash
+RUN_ROOT=results/step_reward_manual_seed42
+for arm in baseline credit process; do
+  bash scripts/run.sh scripts/train_step_reward_ablation.py \
+    --arm "$arm" --steps 200 --seed 42 \
+    --config configs/grpo.yaml --sft checkpoints/sft/final \
+    --process-weight 0.1 --output "$RUN_ROOT/$arm"
+done
+bash scripts/run.sh scripts/audit_step_reward_ablation.py --root "$RUN_ROOT"
+bash scripts/run.sh scripts/evaluate_step_reward_ablation.py \
+  --root "$RUN_ROOT" --count 128 --batch-size 32 --seeds 11 22
+bash scripts/run.sh scripts/report_step_reward_ablation.py --root "$RUN_ROOT"
+```
+
+The default audit/report scripts deliberately check the recorded protocol: 200 groups, G=4, process weight 0.1, and two inference seeds. They are not generic analyzers for arbitrary changed hyperparameters. The new trainer saves final/intermediate checkpoints and provenance; unlike the legacy `train_grpo.py`, it has no resume CLI. For an interrupted experiment, retain its outputs and choose a fresh output directory to restart.
+
+### Individual arms, smoke checks, and group size
+
+The three-arm trainer accepts `--arm baseline|credit|process`, `--steps`, `--seed`, `--sft`, `--config`, `--process-weight`, and optional `--curriculum-level 0|1|2`. The process coefficient applies only to the `process` arm.
+
+```bash
+# GPU smoke run in its own directory; not an initialization for formal training.
+bash scripts/run.sh scripts/train_step_reward_ablation.py \
+  --arm process --steps 6 --curriculum-level 1 --output results/process_smoke_new
+
+# A new G=8 credit run; this is not a rerun of the separate December study.
+bash scripts/run.sh scripts/train_step_reward_ablation.py \
+  --arm credit --config configs/grpo_group8.yaml --steps 200 \
+  --output results/credit_group8_new
+```
+
+G=8 samples 1,600 trajectories over 200 updates, versus 800 for G=4. The group-size tests check normalization and microbatch invariance. The archived December study used a companion actor-critic experiment driver and its own evaluation batch; its summaries are provided as follow-up evidence, not as output of the November wrapper.
+
+### Tests and saved evidence
+
+With the full dependencies installed, these are small CPU tests that do not download datasets or model weights:
+
+```bash
+bash scripts/run.sh -m pytest -q tests/test_step_rewards.py \
+  tests/test_group8.py tests/test_step_reward_evaluation.py
+```
+
+They cover exact preservation of B (including clipping and nonfinite merit), signed cycle cancellation, failed-stop padding, early versus late residual improvement, full-state matching, per-action gradient direction, G=4/G=8 scaling, matched test selection, final-certificate rejection, and problem-level bootstrap clustering. The numerical-only `reproduce.sh cpu` route omits these training-stack tests and retains the lightweight installation.
+
+[`reference/step_reward_20261117/`](../reference/step_reward_20261117/INDEX.md) includes the fixed protocol, all 2,304 per-episode evaluation records, 600 training-group records, configurations, provenance, original audit summaries, aggregate tables, and a same-length path example. [`reference/final_group8_20261205/`](../reference/final_group8_20261205/INDEX.md) includes selected later summaries. A SHA-256 manifest covers the imported evidence.
+
+New Credit/Process adapters, complete token rollout traces, and evaluator candidate histories are not included in this commit or the old v0.1.0 archives. The committed episode records suffice to recompute aggregate success and paired intervals, but not to independently rerun every numerical certificate or training-trajectory audit. Those audit JSON files record the historical checks against full local traces. Retraining creates new adapters and full traces; do not use old GRPO-B weights as a substitute for Credit or Process weights.
+
+To validate the committed subset alone with the lightweight numerical environment, run `bash scripts/run.sh scripts/audit_step_reward_reference.py`. It checks imported file hashes, all episode aggregates, shared task ordering and training summaries, and all paired bootstrap intervals using the included OOD metadata. This is separate from replaying full candidate/token histories.

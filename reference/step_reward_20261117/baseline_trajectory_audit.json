@@ -1,0 +1,7 @@
+{
+  "arm": "baseline",
+  "trajectories_rechecked": 800,
+  "max_return_error": 2.220446049250313e-16,
+  "max_advantage_error": 0.0,
+  "checks_passed": true
+}

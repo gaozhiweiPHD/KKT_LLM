@@ -1,0 +1,26 @@
+{
+  "GRPO-8": {
+    "evaluation_episodes": 512,
+    "evaluation_seconds": 97.87331773526967,
+    "evaluation_input_tokens": 1502059,
+    "evaluation_generated_tokens": 27026,
+    "training_trajectories": 1600,
+    "training_seconds": 984.5782720576972,
+    "training_input_tokens": 4202292,
+    "training_generated_tokens": 72765,
+    "gpu": "NVIDIA L40S",
+    "peak_gpu_memory_bytes": 5866438144
+  },
+  "Credit-8": {
+    "evaluation_episodes": 512,
+    "evaluation_seconds": 97.04581207036972,
+    "evaluation_input_tokens": 1512948,
+    "evaluation_generated_tokens": 27051,
+    "training_trajectories": 1600,
+    "training_seconds": 998.5488822795451,
+    "training_input_tokens": 4280299,
+    "training_generated_tokens": 73769,
+    "gpu": "NVIDIA L40S",
+    "peak_gpu_memory_bytes": 5866438144
+  }
+}

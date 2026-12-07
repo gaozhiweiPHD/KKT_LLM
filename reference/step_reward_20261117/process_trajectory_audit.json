@@ -1,0 +1,7 @@
+{
+  "arm": "process",
+  "trajectories_rechecked": 800,
+  "max_return_error": 0.0,
+  "max_advantage_error": 0.0,
+  "checks_passed": true
+}

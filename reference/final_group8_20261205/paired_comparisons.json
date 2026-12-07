@@ -1,0 +1,158 @@
+[
+  {
+    "split": "test_id",
+    "comparison": "Credit-8 - GRPO-8",
+    "metric": "success",
+    "difference": -0.01171875,
+    "ci95": [
+      -0.03125,
+      0.00390625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_id",
+    "comparison": "Credit-8 - GRPO-8",
+    "metric": "cycle",
+    "difference": 0.03125,
+    "ci95": [
+      0.00390625,
+      0.0625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_id",
+    "comparison": "Credit-8 - Credit-4",
+    "metric": "success",
+    "difference": 0.01171875,
+    "ci95": [
+      -0.0078125,
+      0.03515625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_id",
+    "comparison": "Credit-8 - Credit-4",
+    "metric": "cycle",
+    "difference": 0.01171875,
+    "ci95": [
+      -0.0234375,
+      0.046875
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_id",
+    "comparison": "GRPO-8 - GRPO-4",
+    "metric": "success",
+    "difference": 0.00390625,
+    "ci95": [
+      -0.015625,
+      0.0234375
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_id",
+    "comparison": "GRPO-8 - GRPO-4",
+    "metric": "cycle",
+    "difference": -0.01171875,
+    "ci95": [
+      -0.03515625,
+      0.0078125
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "Credit-8 - GRPO-8",
+    "metric": "success",
+    "difference": 0.01953125,
+    "ci95": [
+      -0.0234375,
+      0.0625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "Credit-8 - GRPO-8",
+    "metric": "cycle",
+    "difference": 0.00390625,
+    "ci95": [
+      -0.03515625,
+      0.04296875
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "Credit-8 - Credit-4",
+    "metric": "success",
+    "difference": -0.015625,
+    "ci95": [
+      -0.046875,
+      0.01171875
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "Credit-8 - Credit-4",
+    "metric": "cycle",
+    "difference": 0.00390625,
+    "ci95": [
+      -0.03125,
+      0.0390625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "GRPO-8 - GRPO-4",
+    "metric": "success",
+    "difference": -0.0234375,
+    "ci95": [
+      -0.06640625,
+      0.015625
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  },
+  {
+    "split": "test_ood",
+    "comparison": "GRPO-8 - GRPO-4",
+    "metric": "cycle",
+    "difference": -0.01953125,
+    "ci95": [
+      -0.05078125,
+      0.0078125
+    ],
+    "n_paired_problems": 128,
+    "resamples": 20000,
+    "unit": "problems, averaging inference seeds; not training seeds"
+  }
+]

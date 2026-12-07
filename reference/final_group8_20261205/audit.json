@@ -1,0 +1,13 @@
+{
+  "training_trajectories_independently_replayed": 3200,
+  "advantages_independently_recomputed": true,
+  "group_size8_normalization_checked": true,
+  "all_four_task_sequences_identical": true,
+  "new_arms_initial_sampling_tokens_identical": true,
+  "old_evaluation_hashes_unchanged": true,
+  "new_evaluation_certificates_rechecked": 1024,
+  "new_arms_source_hashes_identical": true,
+  "core_and_sft_match_group4": true,
+  "no_critic_checkpoints": true,
+  "no_counterfactual_execution": true
+}

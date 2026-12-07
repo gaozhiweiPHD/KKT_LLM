@@ -1,0 +1,13 @@
+split,comparison,metric,difference_pp,ci95_low_pp,ci95_high_pp
+test_id,Credit-8 - GRPO-8,success,-1.171875,-3.125,0.390625
+test_id,Credit-8 - GRPO-8,cycle,3.125,0.390625,6.25
+test_id,Credit-8 - Credit-4,success,1.171875,-0.78125,3.515625
+test_id,Credit-8 - Credit-4,cycle,1.171875,-2.34375,4.6875
+test_id,GRPO-8 - GRPO-4,success,0.390625,-1.5625,2.34375
+test_id,GRPO-8 - GRPO-4,cycle,-1.171875,-3.515625,0.78125
+test_ood,Credit-8 - GRPO-8,success,1.953125,-2.34375,6.25
+test_ood,Credit-8 - GRPO-8,cycle,0.390625,-3.515625,4.296875
+test_ood,Credit-8 - Credit-4,success,-1.5625,-4.6875,1.171875
+test_ood,Credit-8 - Credit-4,cycle,0.390625,-3.125,3.90625
+test_ood,GRPO-8 - GRPO-4,success,-2.34375,-6.640625,1.5625
+test_ood,GRPO-8 - GRPO-4,cycle,-1.953125,-5.078125,0.78125

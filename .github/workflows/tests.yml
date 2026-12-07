@@ -12,3 +12,4 @@ jobs:
           python-version: '3.13'
       - run: python -m pip install -e '.[dev]'
       - run: bash scripts/reproduce.sh cpu
+      - run: bash scripts/run.sh scripts/audit_step_reward_reference.py

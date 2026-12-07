@@ -12,6 +12,7 @@ import torch
 from .active_set_env import ActiveSetEnv
 from .llm import prompt_text
 from .rewards import reward
+from .step_rewards import state_key
 
 @dataclass
 class Turn:
@@ -19,6 +20,7 @@ class Turn:
     completion_ids: list
     old_logprobs: torch.Tensor
     sampling_logprobs: list
+    state_key: str | None = None
 
 def token_logprobs(model,prompt_ids,completion_ids,temperature):
     device=model.device
@@ -60,7 +62,7 @@ def group_rollout(model,tok,qp,initial_active,generations=4,max_actions=20,tempe
                 old=token_logprobs(model,prompt_ids,completion,temperature).detach().cpu()
             if not torch.isfinite(old).all(): raise FloatingPointError("nonfinite rollout probabilities")
             sampling=[float(sampled.scores[k][j].float().log_softmax(-1)[token]) for k,token in enumerate(completion)]
-            trajectories[i].append(Turn(prompt_ids,completion,old,sampling))
+            trajectories[i].append(Turn(prompt_ids,completion,old,sampling,state_key(envs[i])))
             e=envs[i]; e.inference_time+=elapsed/len(live)
             e.input_tokens+=len(prompt_ids); e.output_tokens+=len(completion)
             text=tok.decode(completion,skip_special_tokens=True).strip()
@@ -88,14 +90,19 @@ def token_logprobs_batch(model,turns,temperature):
     all_logp=logits.log_softmax(-1).gather(-1,ids[:,-tail:].unsqueeze(-1)).squeeze(-1)
     return [all_logp[j,-len(t.completion_ids):] for j,t in enumerate(turns)]
 
-def grpo_update(model,optimizer,scaler,trajectories,rewards,temperature=.7,clip_epsilon=.2,microbatch_size=4):
+def grpo_update(model,optimizer,scaler,trajectories,rewards,temperature=.7,clip_epsilon=.2,microbatch_size=4,turn_advantages=None):
     """Per-trajectory token-mean clipped GRPO, beta_KL=0, one on-policy update."""
     model.eval()
     adv=advantages(rewards); optimizer.zero_grad(set_to_none=True)
     records=[]
-    for trajectory,advantage in zip(trajectories,adv):
+    if turn_advantages is None:
+        turn_advantages=[[float(a)]*len(t) for t,a in zip(trajectories,adv)]
+    if len(turn_advantages)!=len(trajectories): raise ValueError("advantage batch mismatch")
+    for trajectory,step_adv in zip(trajectories,turn_advantages):
+        if len(step_adv)!=len(trajectory) or not np.isfinite(step_adv).all():
+            raise ValueError("invalid per-turn advantages")
         total=sum(len(t.completion_ids) for t in trajectory)
-        records.extend((t,float(advantage),1./(len(trajectories)*max(1,total))) for t in trajectory)
+        records.extend((t,float(a),1./(len(trajectories)*max(1,total))) for t,a in zip(trajectory,step_adv))
     loss_value=0.; max_ratio_error=0.; roundoff=0.; sampling_roundoff=0.; tokens=0
     for start in range(0,len(records),microbatch_size):
         chunk=records[start:start+microbatch_size]
@@ -123,5 +130,5 @@ def grpo_update(model,optimizer,scaler,trajectories,rewards,temperature=.7,clip_
     if not torch.isfinite(grad): raise FloatingPointError("nonfinite gradient")
     scaler.step(optimizer); scaler.update()
     return {"loss":loss_value,"grad_norm":float(grad),"initial_ratio_max_error":max_ratio_error,
-            "optimized_action_tokens":tokens,"advantages":adv.tolist(),"update_microbatch_size":microbatch_size,
+            "turn_advantages":turn_advantages,"optimized_action_tokens":tokens,"advantages":adv.tolist(),"update_microbatch_size":microbatch_size,
             "replay_logprob_roundoff_max":roundoff,"sampling_logprob_roundoff_max":sampling_roundoff}

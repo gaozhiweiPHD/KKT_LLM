@@ -1,0 +1,33 @@
+{
+  "trainable_parameters": 2293760,
+  "changed_parameters": 2293756,
+  "delta_l2": 0.2120876888174036,
+  "delta_max": 0.0006174821173772216,
+  "sha256": "ea04409dcc9a2f3edd44bee53ae3989c1b79410f6057181d9161ab688920b77a",
+  "steps": 200,
+  "groups_with_reward_variance": 68,
+  "updates_with_nonzero_gradient": 68,
+  "seconds": 1178.8704417832196,
+  "config": {
+    "model": "Qwen/Qwen3-0.6B",
+    "seed": 42,
+    "learning_rate": 1e-05,
+    "max_steps": 200,
+    "num_generations": 4,
+    "temperature": 0.7,
+    "max_new_tokens": 12,
+    "max_actions": 20,
+    "clip_epsilon": 0.2,
+    "kl_beta": 0.0,
+    "reward": "B",
+    "arm": "credit",
+    "process_weight": 0.0,
+    "start_adapter": "/oscar/data/gk/gzhiwei/KKT_LLM/kkt_qwen_agent/checkpoints/sft/final",
+    "discount": 1.0,
+    "credit_estimator": "same-state Monte Carlo group normalization",
+    "fixed_curriculum_level": null,
+    "validation_selection": false
+  },
+  "gpu": "NVIDIA RTX A5500",
+  "peak_gpu_memory_bytes": 5864853504
+}

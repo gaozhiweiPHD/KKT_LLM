@@ -1,0 +1,62 @@
+KKT step-reward post-training pilot (2026-11-17)
+Qwen3-0.6B; same SFT adapter; 200 updates/arm; four trajectories/update; training seed 42.
+Evaluation: 128 ID + 128 OOD problems; inference seeds 11/22; empty active set; 20 actions.
+Every final x/lambda independently reverified. Identical sampled training tasks across arms.
+No test tuning or checkpoint selection. Intervals resample problems, not training seeds.
+
+split      method     success count   residual area   mean actions   wrong STOP   cycle
+test_id    sft        212/256       0.27952          10.34       0.0039     0.0898
+test_id    baseline   222/256       0.24779           9.66       0.0000     0.0664
+test_id    credit     221/256       0.24824           9.70       0.0000     0.0391
+test_id    process    227/256       0.24046           9.57       0.0000     0.0234
+test_id    greedy     119/128       0.22881           8.91       0.0000     0.0000
+test_ood   sft        216/256       0.25146          10.63       0.0000     0.1875
+test_ood   baseline   224/256       0.23495           9.96       0.0000     0.1328
+test_ood   credit     236/256       0.21292           9.65       0.0000     0.0664
+test_ood   process    238/256       0.21307           9.68       0.0000     0.0664
+test_ood   greedy     125/128       0.19930           9.04       0.0000     0.0000
+
+Paired differences with 95% intervals (success in percentage points):
+test_id credit - baseline    success       : -0.3906 [-3.5156, +2.3438]
+test_id credit - baseline    residual_area : +0.0005 [-0.0075, +0.0089]
+test_id credit - baseline    actions       : +0.0391 [-0.1250, +0.2031]
+test_id process - credit     success       : +2.3438 [+0.0000, +5.0781]
+test_id process - credit     residual_area : -0.0078 [-0.0172, -0.0017]
+test_id process - credit     actions       : -0.1211 [-0.2969, +0.0195]
+test_id process - baseline   success       : +1.9531 [+0.0000, +4.2969]
+test_id process - baseline   residual_area : -0.0073 [-0.0148, -0.0011]
+test_id process - baseline   actions       : -0.0820 [-0.2344, +0.0547]
+test_id baseline - sft       success       : +3.9062 [+0.3906, +7.8125]
+test_id baseline - sft       residual_area : -0.0317 [-0.0441, -0.0201]
+test_id baseline - sft       actions       : -0.6836 [-1.0234, -0.3750]
+test_ood credit - baseline    success       : +4.6875 [+0.3906, +9.3750]
+test_ood credit - baseline    residual_area : -0.0220 [-0.0360, -0.0093]
+test_ood credit - baseline    actions       : -0.3125 [-0.7148, +0.0938]
+test_ood process - credit     success       : +0.7812 [-2.3438, +4.2969]
+test_ood process - credit     residual_area : +0.0001 [-0.0084, +0.0083]
+test_ood process - credit     actions       : +0.0273 [-0.2461, +0.2969]
+test_ood process - baseline   success       : +5.4688 [+1.1719, +10.1562]
+test_ood process - baseline   residual_area : -0.0219 [-0.0353, -0.0102]
+test_ood process - baseline   actions       : -0.2852 [-0.6484, +0.0665]
+test_ood baseline - sft       success       : +3.1250 [-2.3438, +8.5938]
+test_ood baseline - sft       residual_area : -0.0165 [-0.0330, +0.0005]
+test_ood baseline - sft       actions       : -0.6641 [-1.1484, -0.1953]
+
+Training diagnostics:
+baseline: 19.54 min; LoRA delta L2=0.220217; nonzero-gradient updates=69/200; intermediate matches=59.8%; intermediate nonzero matched advantages=15.6%.
+credit: 19.65 min; LoRA delta L2=0.212088; nonzero-gradient updates=68/200; intermediate matches=70.7%; intermediate nonzero matched advantages=26.4%.
+process: 19.34 min; LoRA delta L2=0.232359; nonzero-gradient updates=97/200; intermediate matches=76.1%; intermediate nonzero matched advantages=31.1%.
+
+Interpretation limits:
+One training seed and a small held-out subset; this is not a full multi-seed benchmark.
+Credit uses a state-conditioned group-relative estimator. Sparse matching can limit credit.
+Baseline coverage is hypothetical matched coverage; its actual advantages are trajectory-wide.
+Potential differences telescope: dense decomposition alone adds no new objective information.
+Process changes the objective by a fixed-horizon residual area penalty, eta=0.1.
+Group standardization can amplify small residual differences; eta bounds return cost, not gradient fraction.
+Equal update/trajectory/task budgets do not imply equal tokens or wall-clock cost.
+Short failed episodes can reduce mean actions; interpret with success and wrong STOP.
+Greedy is an external numerical reference, not a training teacher in these updates.
+
+Artifacts: summary.csv, paired_comparisons.json, training_summary.json, residual_paths.png,
+evaluation/*_traces.jsonl, */training.jsonl, */rollouts.jsonl, */final/.
