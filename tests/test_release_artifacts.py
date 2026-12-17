@@ -1,4 +1,3 @@
-"""Artifact restoration must reject tampering and preserve existing runs."""
 import hashlib
 import importlib.util
 import io
@@ -6,7 +5,9 @@ from pathlib import Path
 import tarfile
 import pytest
 
-spec = importlib.util.spec_from_file_location("restore_artifacts", Path(__file__).parents[1] / "scripts/restore_artifacts.py")
+spec = importlib.util.spec_from_file_location(
+    "restore_artifacts", Path(__file__).parents[1] / "scripts/restore_artifacts.py"
+)
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
@@ -17,8 +18,12 @@ def make_archive(tmp_path, name="data/sample.jsonl", payload=b'{"example": 1}\n'
         member = tarfile.TarInfo(name)
         member.size = len(payload)
         stream.addfile(member, io.BytesIO(payload))
-    manifest = {"sha256": module.digest(archive), "files": [
-        {"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}]}
+    manifest = {
+        "sha256": module.digest(archive),
+        "files": [
+            {"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()}
+        ],
+    }
     return archive, manifest
 
 

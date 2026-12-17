@@ -2,6 +2,12 @@
 
 Run commands from the repository root. All stages are sequential and use one CPU thread per numerical library. On a shared cluster, run training and large evaluations inside an allocated GPU job. The scripts do not submit jobs automatically.
 
+## Matched test results
+
+Run `python scripts/results.py` from the repository root with Python 3.11 or later. It reads the five evaluation logs, checks problem IDs and inference seeds, and prints the success rates and residual areas. To verify the file hashes and paired bootstrap intervals, install the numerical dependencies below and run `bash scripts/run.sh scripts/audit_step_reward_reference.py`.
+
+For a new run, follow [Credit and Process Reward experiments](#credit-and-process-reward-experiments). The recorded comparison used one RTX A5500. The older reward A/B/C experiment used the hardware described in section 1.
+
 ## 1. Choose an environment
 
 The recorded environment was Linux, Python **3.13.9**, PyTorch 2.8.0 / CUDA 12.8, Transformers 5.20.2, TRL 1.16.0 and PEFT 0.21.2, with one Quadro RTX 6000. Use a CUDA GPU for the FP16 training scripts. CPU-only numerical checks need no model or CUDA. Other Python/package/GPU combinations may work but are not the recorded environment.
@@ -125,7 +131,7 @@ bash scripts/run.sh scripts/train_grpo.py \
 
 ## Credit and Process Reward experiments
 
-The new three-arm experiment extends the existing SFT/GRPO pipeline. Its design and equations are in the [English README](../README.md#how-sft-grpo-credit-and-process-rewards-fit-together) and [中文 README](../README_ZH.md). The original `train` stage continues to mean SFT plus GRPO A/B/C.
+The [method notes](METHOD.md#same-state-credit-and-process-rewards) give the reward and advantage equations. Use `posttrain` for the matched GRPO, Credit and Process runs. The original `train` stage runs SFT and GRPO A/B/C.
 
 ### Prepare data and the common SFT initialization
 
@@ -133,7 +139,7 @@ Install the full training/analysis dependencies from section 1. Restore the v0.1
 
 ```bash
 bash scripts/reproduce.sh data
-bash scripts/run.sh scripts/train_sft.py --steps 200 --output checkpoints/sft
+bash scripts/reproduce.sh sft
 ```
 
 Required files are `data/train.jsonl`, `data/curriculum.jsonl`, `data/test_id.jsonl`, `data/test_ood.jsonl`, `data/test_ood.metadata.jsonl`, and `checkpoints/sft/final/`. Training and model evaluation need a GPU allocation. Keep outputs in a fresh directory. The launcher honors the portable `KKT_PYTHON` and cache settings in `scripts/run.sh`; it permits the first model download. For an already populated cache, callers may set `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` themselves.
@@ -141,7 +147,8 @@ Required files are `data/train.jsonl`, `data/curriculum.jsonl`, `data/test_id.js
 ### Run the matched 200-update, G=4 experiment
 
 ```bash
-bash scripts/run_step_reward_ablation.sh results/step_reward_repeat_seed42
+bash scripts/reproduce.sh posttrain results/step_reward_repeat_seed42
+python scripts/results.py --root results/step_reward_repeat_seed42
 ```
 
 This prepares one shared held-out selection, trains `baseline`, `credit`, and `process` independently from the same SFT checkpoint, recomputes the training rewards/advantages, evaluates SFT plus the three trained arms and greedy, and generates the report. Each arm uses seed 42, 200 updates, four trajectories per group, and the original 4/12/20-step curriculum. Process weight is 0.1. The evaluation uses 128 problems per split, inference seeds 11/22, and batch size 32. All final candidates are independently reverified. Output files are refused if they would overwrite an existing trained arm or evaluation.

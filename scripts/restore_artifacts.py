@@ -1,4 +1,3 @@
-"""Verify release archive/member hashes and restore their working directory layout."""
 import argparse
 import hashlib
 import json
@@ -16,8 +15,12 @@ def digest(path):
 
 def checked_target(root, name):
     path = PurePosixPath(name)
-    if (path.is_absolute() or ".." in path.parts or not path.parts
-            or path.parts[0] not in ("data", "checkpoints", "results")):
+    if (
+        path.is_absolute()
+        or ".." in path.parts
+        or not path.parts
+        or path.parts[0] not in ("data", "checkpoints", "results")
+    ):
         raise ValueError(f"Unsafe archive path: {name}")
     target = root.joinpath(*path.parts)
     for candidate in (target, *target.parents):
@@ -38,7 +41,7 @@ def restore(archive_path, spec, root, overwrite=False, verify_only=False):
     pending = []
     with tarfile.open(archive_path, "r:gz") as archive:
         seen = set()
-        # Preflight all members and destinations before writing any file.
+
         for member in archive.getmembers():
             if not member.isfile() or member.name not in expected or member.name in seen:
                 raise ValueError(f"Unexpected archive member: {member.name}")
@@ -55,7 +58,9 @@ def restore(archive_path, spec, root, overwrite=False, verify_only=False):
                 if digest(target) == item["sha256"]:
                     continue
                 if not overwrite:
-                    raise FileExistsError(f"Different file exists: {target}; use a clean directory or --overwrite")
+                    raise FileExistsError(
+                        f"Different file exists: {target}; use a clean directory or --overwrite"
+                    )
             pending.append((member, target))
         if seen != set(expected):
             raise ValueError("Archive is missing manifest members")
@@ -77,20 +82,24 @@ def restore(archive_path, spec, root, overwrite=False, verify_only=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Check and restore release files.")
     parser.add_argument("groups", nargs="+", choices=["data", "checkpoints", "evidence"])
     parser.add_argument("--directory", type=Path, default=Path("downloads"))
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--manifest", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "docs/release_manifest.json")
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=Path(__file__).resolve().parents[1] / "docs/release_manifest.json",
+    )
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--verify-only", action="store_true")
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text())
     for group in args.groups:
         spec = manifest["artifacts"][group]
-        count = restore(args.directory / spec["filename"], spec, args.root,
-                        args.overwrite, args.verify_only)
+        count = restore(
+            args.directory / spec["filename"], spec, args.root, args.overwrite, args.verify_only
+        )
         print(f"{group}: {count} files verified" + ("" if args.verify_only else " and restored"))
 
 

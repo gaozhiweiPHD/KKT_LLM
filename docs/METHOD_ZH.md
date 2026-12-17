@@ -104,4 +104,4 @@ A/B 按消融定义不附加非法动作罚分；非法动作仍占用预算，C
 
 ## 后续扩展：Credit 与 Process Reward
 
-完整的 SFT/GRPO 衔接、逐步奖励公式、同状态优势估计和固定 horizon 残差面积设计见 [中文 README](../README_ZH.md)。新增三组实验的协议、记录与结果见 [实验索引](../reference/step_reward_20261117/INDEX.md)。这些方案从同一个 SFT 起点独立训练，结果与原始大测试集分开报告。
+三个模型从相同的 SFT 权重独立训练。GRPO 为每条轨迹计算一个优势值。Credit 保留相同的总奖励，按决策前的状态分组，对从当前决策开始的累计奖励做标准化。只有一条轨迹经过的状态，其优势值为零。Process 在此基础上扣除残差面积的 0.1 倍。具体公式见[方法说明](METHOD.md#same-state-credit-and-process-rewards)，逐条记录见[实验目录](../reference/step_reward_20261117/INDEX.md)。

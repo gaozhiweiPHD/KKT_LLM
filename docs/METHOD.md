@@ -75,4 +75,53 @@ The optional `train_grpo_trl.py` backend uses a tool-call dialect and requires s
 
 ## Same-state credit and process rewards
 
-The extended [README design section](../README.md#how-sft-grpo-credit-and-process-rewards-fit-together) specifies the signed decomposition that preserves B, full-state return-to-go matching, singleton handling, and fixed-horizon residual-area penalty. These are independent post-SFT arms that share the original token-normalized GRPO update. See the [new matched experiment](../reference/step_reward_20261117/INDEX.md) separately from the original full-test benchmark.
+### 1. Original GRPO: compare complete trajectories
+
+For a group of $G=4$ trajectories from one QP and initial state, GRPO computes
+
+$$A_g=\frac{R_g-\operatorname{mean}(R)}{\operatorname{std}_{pop}(R)+10^{-4}}.$$
+
+Every generated token in trajectory $g$ receives $A_g$. A/B/C change the scalar return, while preserving this assignment rule. Let $V_t$ be the sum of the four normalized KKT residuals, and $S$ indicate a verified successful STOP. In particular,
+
+$$R_B=S+0.5\,\operatorname{clip}\!\left(\log(1+V_0)-\log(1+V_T),-1,1\right).$$
+
+B evaluates the endpoints. Two trajectories with the same start, terminal merit, and success can get the same B even if their intermediate paths differ.
+
+### 2. Credit: keep reward B, change per-action advantages
+
+The implementation is **same-state Monte Carlo credit assignment**, without a learned value network or extra counterfactual rollouts. First decompose B into signed step rewards. For action $t=1,\ldots,T$,
+
+$$\Phi_t=\log(1+V_t),\qquad d_t=0.5(\Phi_{t-1}-\Phi_t),$$
+
+$$r_t^{credit}=d_t+\mathbf{1}_{t=T}\left(R_B-\sum_{j=1}^{T}d_j\right),\qquad
+\sum_{t=1}^{T}r_t^{credit}=R_B.$$
+
+The terminal correction includes successful STOP and the original **global** clipping. Individual signed differences are not clipped: worsening a residual gives a negative contribution, so an improvement/worsening cycle cannot collect free shaping reward. Nonfinite merit histories fall back to placing B at the terminal action.
+
+Next compute undiscounted return-to-go $G_{g,t}=\sum_{j=t}^{T_g}r_{g,j}^{credit}$. For visits to the same **pre-action** state $s$ within the sampled group,
+
+$$A_{g,t}=\frac{G_{g,t}-\operatorname{mean}_{(i,j)\in\mathcal C(s)}G_{i,j}}
+{\operatorname{std}_{pop,(i,j)\in\mathcal C(s)}G_{i,j}+10^{-4}}.$$
+
+The state key contains QP ID, active set, step, horizon, tolerance, last error, and all active-set visit counters. Matching only the step number or active set would compare states with different remaining budgets or cycle-termination behavior. These bookkeeping fields define the estimator's groups; they do not add oracle information to the policy prompt.
+
+A singleton state gets **zero advantage**; a matched group with identical returns also gets zero. All tokens of an action share its per-action advantage. At the common root, this agrees with the B baseline. At later states, sparse matching can remove much of the training signal. The signed decomposition alone does not create new objective information; the experimental change is how future returns are compared and assigned to actions.
+
+### 3. Process Reward: add a path-quality objective
+
+Here **Process Reward is calculated directly by the KKT verifier**, not by a separately trained process reward model (PRM). It extends the credit arm with a bounded cost for spending time at large residuals.
+
+For a post-action state, let $\rho_t$ be the maximum of the four normalized residuals and $\tau=10^{-5}$. Set $c_t=0$ for a passing certificate, $c_t=1$ for invalid/nonfinite residuals; otherwise,
+
+$$c_t=\operatorname{clip}\!\left(\frac{\log(1+\rho_t/\tau)}{\log(1+1/\tau)},0,1\right).$$
+
+Use the scheduled episode horizon $H$, rather than the observed episode length $T$, to compute
+
+$$\mathrm{Area}=\frac{\sum_{t=1}^{T}c_t+(H-T)c_{tail}}{H},\qquad
+R_{process}=R_B-\eta\,\mathrm{Area},\quad\eta=0.1.$$
+
+After successful STOP, $c_{tail}=0$. After failure, $c_{tail}=c_T$. Failure therefore retains its final residual cost through the remaining horizon: an early failed STOP cannot simply avoid future cost. A passing numerical candidate has zero residual cost, but still needs explicit STOP for the success reward.
+
+The code subtracts $\eta c_t/H$ at each action and folds the remaining tail cost into the terminal action. It then uses **the same matched-state advantage estimator as credit**. Thus the three-arm comparison separates the assignment rule (`baseline` versus `credit`) from adding a path objective (`credit` versus `process`).
+
+This is different from C's action-count penalty. In a [recorded equal-length example](../reference/step_reward_20261117/matched_length_path_example.json), both trajectories succeed in five actions with B = 1.0032424, but their residual areas are 0.06762 and 0.12044. Process Reward prefers the first path. The coefficient 0.1 bounds the total penalty to [0, 0.1]; after group standardization it does **not** bound the process contribution to 10% of the gradient.

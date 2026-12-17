@@ -6,8 +6,8 @@ from kkt_agent.residual_audit import compare_residuals
 
 
 def cancellation_case():
-    qp = QP(np.eye(2), np.zeros(2), np.array([[1., 0.], [1., 0.], [0., 1.]]), np.ones(3))
-    x, lam = np.zeros(2), np.array([1e6, -1e6, 0.])
+    qp = QP(np.eye(2), np.zeros(2), np.array([[1.0, 0.0], [1.0, 0.0], [0.0, 1.0]]), np.ones(3))
+    x, lam = np.zeros(2), np.array([1e6, -1e6, 0.0])
     return qp, x, lam, verify(qp, x, lam)
 
 
@@ -17,7 +17,7 @@ def test_cancellation_roundoff_is_logged_without_changing_certificate():
     record["raw_stationarity"] = 1e-10
     differences = compare_residuals(cert, record, qp, x, lam)
     assert [item["metric"] for item in differences] == ["raw_stationarity"]
-    assert not cert.success  # Huge negative multiplier must still fail KKT.
+    assert not cert.success
 
 
 def test_material_raw_corruption_is_rejected():
